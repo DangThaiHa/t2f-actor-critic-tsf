@@ -33,3 +33,12 @@ Nếu clone từ GitHub, làm theo [MIDTERM.md](MIDTERM.md) để khôi phục `
 - `full/`, `bridge/`: điểm validation/test, điểm theo chuỗi, cấu hình chọn mô hình, dự báo theo gốc và trọng số actor. Trong `forecasts.npz`, trục thứ nhất là gốc dự báo, trục thứ hai là bước tương lai. `origin` là thời điểm quan sát cuối. `selection.json` cho biết mảng nào chứa dự báo selected.
 - `local_audit/`: dự báo và sai số của năm local gốc, trọng số do actor gốc chọn, trung bình đều và dự báo của T2f giữa kỳ.
 - `data/final/sources.json`: nguồn và SHA-256 của bốn tệp ETT và ZIP UCI đã dùng.
+
+## Demo cuối kỳ từ GitHub (không cần dữ liệu CSV gốc)
+
+Các bước chạy trực tiếp trên repository đã cập nhật nằm trong
+[GITHUB_UPDATE.md](GITHUB_UPDATE.md). Notebook demo đọc lại các dự báo test đã lưu;
+cell 512 mốc sẽ dùng kết quả đã lưu nếu thiếu `data/final/ETTm1.csv` và
+`data/final/ETTm2.csv`, đồng thời ghi rõ **không huấn luyện lại** trong trường hợp đó.
+Muốn tái huấn luyện toàn bộ, sử dụng bộ ZIP dữ liệu riêng hoặc tạo dữ liệu theo
+`final/prepare.py` và tham khảo [DEMO.md](DEMO.md).

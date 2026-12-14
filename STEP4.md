@@ -1,0 +1,3 @@
+# Step 4
+Run from project root: `python -m reproduction.improve --dataset ETTh --rows 256 --epochs 3 --origins 24 --seeds 42 43` or `python -m reproduction.improve --dataset ETTm --rows 512 --epochs 3 --origins 24 --seeds 42`.
+Completed ETTh seeds 42,43 and ETTm seed 42. ETTh third seed timed out. ELD not run: no parquet engine, pip installation failed. No new XAI yet. RidgeVAR reused from src.model. Calibration alpha selected by validation MAE only. All test metrics in results/step4. Results are reduced CSV experiments, not paper benchmark. Existing files and historical results retained. No delta forecasting experiment yet.

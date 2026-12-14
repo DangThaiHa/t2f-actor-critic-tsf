@@ -3,7 +3,6 @@ __pycache__/
 .venv/
 *.zip
 /data/*.parquet
-/upstream/
 /results/runs/
 /data/final/*.csv
 /data/final/*.parquet
