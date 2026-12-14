@@ -6,7 +6,6 @@ import os
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 import pandas as pd
 import torch
-from src.experiment import run_experiment
 
 ROOT = Path(__file__).resolve().parent
 
@@ -31,6 +30,17 @@ def main():
     )
     parser.add_argument("--output", type=Path, default=ROOT / "results" / "runs")
     args = parser.parse_args()
+    missing = []
+    if not (ROOT / 'upstream/t2f_base.py').is_file():
+        missing.append('upstream/t2f_base.py (mã gốc T2F)')
+    for dataset in args.datasets:
+        target = ROOT / 'data' / f'{dataset.lower()}.parquet'
+        if not target.is_file():
+            missing.append(str(target.relative_to(ROOT)))
+    if missing:
+        parser.error('Thiếu dữ liệu/mã nguồn để huấn luyện: ' + ', '.join(missing)
+                     + '. Dùng notebooks/final_experiments.ipynb để demo từ kết quả đã lưu.')
+    from src.experiment import run_experiment
     torch.set_num_threads(1)
     output = args.output / args.profile
     rows = []

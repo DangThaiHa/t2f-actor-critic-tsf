@@ -1,35 +1,63 @@
-# Dự báo điện năng và nhiệt độ máy biến áp
+# T2F — tái lập thực nghiệm và đánh giá cuối kỳ
 
-Bài cuối kỳ phát triển từ lần tái lập T2f. Mã giữa kỳ ở `src/`, mã cuối kỳ ở `final/`. Bảng kết quả và cách đọc nằm trong [EXPERIMENTS.md](EXPERIMENTS.md). ZIP chứa đủ dữ liệu đã chuẩn bị để chạy offline.
+Repository lưu mã thực nghiệm giữa kỳ (`src/`, `run_experiment.py`), hai notebook
+hiện có và kết quả dự báo cuối kỳ trong `results/final/`.
 
-## Chạy
-
-Trên Kaggle/Colab, mở `notebooks/final_experiments.ipynb`, thêm ZIP dự án và chọn dataset ở ô cấu hình. Dùng CPU. Trong terminal, đứng tại thư mục chứa README:
+## Demo cuối kỳ trên GitHub
 
 ```bash
 python -m pip install -r requirements.txt
-OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m final.compare --dataset ETTh
-python -m final.compare --dataset ETTm
-python -m final.compare --dataset ELD
+jupyter notebook notebooks/final_experiments.ipynb
 ```
 
-Dùng `--bridge` để chấm trên đúng 48 gốc cũ, hoặc `--horizon 96` cho ETT trên toàn bộ bản gốc. Luôn đặt OPENBLAS_NUM_THREADS=1 và OMP_NUM_THREADS=1 trên CPU để tránh tốn thời gian cho ma trận nhỏ. Có thể dùng `--output THU_MUC` để giữ một bộ kết quả khác. Các lệnh riêng:
+Mở notebook từ thư mục repository và chạy các cell theo thứ tự. Notebook đọc
+các dự báo test trong `results/final/full/*/forecasts.npz`, tính lại MAE,
+RMSE, sMAPE, Shapley, PFI và kết quả rút gọn Stacking. Phần giải thích XAI
+được đặt trong **file cũ** `src/evaluation.py`. Không cần tải lại CSV gốc
+để chạy phần demo mặc định.
+
+Các phương pháp mở rộng cuối kỳ gồm Last, Daily, Weekly, NLinear, DLinear,
+Ridge Calendar và các cách kết hợp Stacking, Actor-MAE, TD3. Các tệp
+`selection.json` ghi phương án đã chọn bằng validation; notebook **không học
+lại trọng số trên test**.
+
+**Giới hạn cần nói rõ khi demo:**
+
+- Kết quả trên GitHub là dự báo từ lần chạy trước, không phải mô hình được
+  huấn luyện lại khi chạy notebook.
+- Thí nghiệm **Stacking chỉ dùng 512 mốc** ở slide 10 chưa có dự báo thành
+  viên/tệp dữ liệu gốc tương ứng trên GitHub. Notebook ghi số tham chiếu của
+  slide 10 rõ ràng, còn hàng **full** được tính lại từ NPZ. Không trình bày
+  hàng 512 là kết quả mới chạy.
+- Dữ liệu ELD trong kết quả cuối kỳ được gộp thành bước 6 giờ; kết quả
+  không chứng minh tái lập hoàn toàn bài báo T2F.
+- PFI dịch vòng các cửa sổ dự báo của từng thành viên trong cùng trạm,
+  30 lượt với seed 42. Shapley tính theo mốc tham chiếu là giá trị Last.
+  Việc giảm số nhánh trong Stacking chưa được đo về thời gian suy luận.
+
+## Huấn luyện lại mã giữa kỳ
+
+`run_experiment.py` vẫn giữ nhiệm vụ cũ, nhưng cần chuẩn bị các tệp Parquet
+ETTh/ETTm/ELD dưới `data/` và mã gốc `upstream/t2f_base.py` từ bộ ZIP bàn
+giao. Những file này không được đưa lên GitHub vì dung lượng/nguồn dữ liệu.
 
 ```bash
-python -m final.td3 --dataset ETTm
-python -m final.patch_transformer --dataset ETTm
-python -m final.local_audit --dataset eld
-python -m final.summarize
+python run_experiment.py --datasets ETTh ETTm --profile main
 ```
 
-`td3` chạy đối chứng TD3 với sáu dự báo thành phần. `patch_transformer` hỗ trợ ETTh và ETTm (có thể thêm `--horizon 96`). `local_audit` tách năm local gốc tại seed 42 và kiểm tra với kết quả giữa kỳ. `summarize` đọc tệp dự báo đã chạy để kiểm tra MAE, RMSE, khóa trạm/thời điểm và xuất bảng tổng. Lệnh audit nhận tên `eld` viết thường theo code giữa kỳ.
+Nếu thiếu mã hoặc dữ liệu, script báo tên file cần bổ sung thay vì dừng vì
+`ModuleNotFoundError`. Để chạy lại toàn bộ hệ thống mở rộng cuối kỳ từ đầu,
+cần bộ code và dữ liệu trong ZIP cuối kỳ; repository hiện tại chỉ chứa các
+mã cũ và kết quả thực nghiệm đã lưu. Phần demo không phụ thuộc `final/`.
 
-Nếu clone từ GitHub, làm theo [MIDTERM.md](MIDTERM.md) để khôi phục `upstream/` và bộ dữ liệu giữa kỳ từ ZIP Zenodo. Chạy `python final/prepare.py` để lấy bốn CSV gốc ETT và tạo Parquet ELD từ UCI; có thể truyền `--eld-zip /duong/dan/uci.zip`. Bước này cần Internet nếu chưa có dữ liệu. Bản ZIP bàn giao đã chuẩn bị cả hai phần.
+## Kết quả đã lưu
 
-## Kết quả chi tiết
+- `results/final/comparison.csv`: điểm test theo từng phương pháp và giao thức.
+- `results/final/coverage.csv`: phạm vi dữ liệu, số mốc train và test.
+- `results/final/paired_midterm.csv`: so sánh trên đúng các gốc dự báo giữa kỳ.
+- `results/final/paired_blocks.csv`: khoảng bootstrap cho chênh lệch MAE.
+- `results/final/full/ETTm_h30/` và `ETTm_h96/`: dự báo từng thành viên,
+  tổ hợp Stacking và trọng số `selection.json`.
 
-- `results/final/comparison.csv`: điểm test ở từng phương pháp, bộ dữ liệu, chân trời và giao thức.
-- `paired_midterm.csv`, `paired_blocks.csv`, `coverage.csv` trong cùng thư mục: so sánh ghép cặp, khoảng tin cậy và phạm vi dữ liệu.
-- `full/`, `bridge/`: điểm validation/test, điểm theo chuỗi, cấu hình chọn mô hình, dự báo theo gốc và trọng số actor. Trong `forecasts.npz`, trục thứ nhất là gốc dự báo, trục thứ hai là bước tương lai. `origin` là thời điểm quan sát cuối. `selection.json` cho biết mảng nào chứa dự báo selected.
-- `local_audit/`: dự báo và sai số của năm local gốc, trọng số do actor gốc chọn, trung bình đều và dự báo của T2f giữa kỳ.
-- `data/final/sources.json`: nguồn và SHA-256 của bốn tệp ETT và ZIP UCI đã dùng.
+Những phần trăm/độ đo trong slide được báo cáo với đơn vị và bước dự báo cụ thể;
+không so trực tiếp với số của bài báo gốc vì tiền xử lý và kiến trúc mở rộng khác nhau.

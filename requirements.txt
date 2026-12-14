@@ -4,3 +4,4 @@ scikit-learn
 pyarrow
 torch
 scipy
+matplotlib
